@@ -1,0 +1,10 @@
+# large / private data - kept out of git (see README "Data")
+data/raw/*.npz
+data/raw/*.pkl
+data/derived/
+*.npz
+*.pkl
+__pycache__/
+*.pyc
+.DS_Store
+tiger/

@@ -1,0 +1,322 @@
+<meta charset="utf-8">
+<title>Baltimore Station Forecast Error</title>
+<style>
+/* Layout: one working page. Findings strip, controls, station x month heatmap, station map, ranked table. */
+:root{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#1d2327; --ink2:#4a545b; --muted:#6f7a82; --line:#e1ddd6; --grid:#ebe7e0;
+  --accent:#b4441a; --focus:#1f5fbf; --water:#dfe8ee; --land:#f3f1ea; --city:#fbfaf6; --hoodline:#d9d4c9; --cty:#b9b2a3; --maplab:#7b8288; --urban:#e9e6de; --road:#fff; --roadcase:#cfc8b8; --roadi:#fde8a8; --roadicase:#e3bd63; --townlab:#5d666c; --park:#dbe8cf; --wfill:#c9dce8; --alley:#ece8de;
+  --s0:#fdf1e4; --s1:#f6c99b; --s2:#e8924f; --s3:#c4551f; --s4:#7a2a0c;
+  --display:"Fraunces", Georgia, serif; --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15171a; --panel:#1d2024; --ink:#ecebe8; --ink2:#b9bdc1; --muted:#8b9298; --line:#32373c; --grid:#2a2e32;
+  --accent:#f0a070; --focus:#7fb0ff;
+  --s0:#4a3a33; --s1:#74462c; --s2:#a8602f; --s3:#d98551; --s4:#ffc79a; --water:#10151a; --land:#1b1f23; --city:#23282d; --hoodline:#363c42; --cty:#4b535a; --maplab:#8b9298; --urban:#242a2f; --road:#2c3238; --roadcase:#13171a; --roadi:#56616b; --roadicase:#12161a; --townlab:#a2a9ae; --park:#1f2c25; --wfill:#0e1a24; --alley:#262c31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15171a; --panel:#1d2024; --ink:#ecebe8; --ink2:#b9bdc1; --muted:#8b9298; --line:#32373c; --grid:#2a2e32;
+  --accent:#f0a070; --focus:#7fb0ff;
+  --s0:#4a3a33; --s1:#74462c; --s2:#a8602f; --s3:#d98551; --s4:#ffc79a; --water:#10151a; --land:#1b1f23; --city:#23282d; --hoodline:#363c42; --cty:#4b535a; --maplab:#8b9298; --urban:#242a2f; --road:#2c3238; --roadcase:#13171a; --roadi:#56616b; --roadicase:#12161a; --townlab:#a2a9ae; --park:#1f2c25; --wfill:#0e1a24; --alley:#262c31; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--ink2);max-width:68ch;margin:0}
+h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0 0 4px}
+.note{color:var(--muted);font-size:13px;margin:0;max-width:75ch}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.find{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.find b{display:block;font-family:var(--mono);font-size:20px;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+.find span{color:var(--ink2);font-size:13.5px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl label,.ctl .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink2);border:0;border-right:1px solid var(--line);padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+select,input[type=search]{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 10px;font:inherit;font-size:13.5px;min-width:0}
+button:focus-visible,select:focus-visible,input:focus-visible,th button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.plot{width:100%}
+.hm{display:grid;grid-template-columns:64px repeat(6,minmax(52px,1fr));gap:2px;font-variant-numeric:tabular-nums;max-width:760px}
+.hm .h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
+.hm .r{font-family:var(--mono);font-size:11.5px;color:var(--ink2);display:flex;align-items:center;padding-right:6px;justify-content:flex-end;cursor:default}
+.hm .c{height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:2px}
+.hm .c.none{background:transparent;border:1px dashed var(--line)}
+.legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend .lw{position:relative;width:220px;max-width:50%;padding-bottom:16px;flex:none}.legend .lw .bar{display:block;width:100%;max-width:none}.legend .tk i{position:absolute;top:14px;transform:translateX(-50%);font-style:normal;font-size:11px;white-space:nowrap}.legend .tk i:first-child{transform:none}.legend .tk i:last-child{transform:translateX(-100%)}.legend .bar{height:10px;width:220px;max-width:50%;border-radius:2px;border:1px solid var(--line)}
+.hmwrap{overflow-x:auto}
+.empty{color:var(--muted);padding:20px 0}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:5px;font-size:12.5px;line-height:1.4;max-width:280px;display:none}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:6px;background:var(--water);overflow:hidden;touch-action:none}
+.mapbox,.mapbox *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.mapbox ::selection,.mapbox::selection{background:transparent;color:inherit}.mapbox canvas,.mapbox svg{-webkit-user-drag:none}.mapbox{cursor:grab}.mapbox svg{display:block;width:100%;height:460px}#basec,#heat,#ov{position:absolute;left:0;top:0;width:100%;height:100%}#heat,#basec,#ov{pointer-events:none}
+.cty path{fill:var(--land);stroke:var(--cty);stroke-width:1px;vector-effect:non-scaling-stroke}.cty path.city{fill:var(--city)}.urb{fill:var(--urban);stroke:none}.rcase{fill:none;stroke:var(--roadcase);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rd{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.rd.i{stroke:var(--roadi)}.rcase.i{stroke-width:4.4px}.rcase.u,.rcase.s{stroke-width:3px}.rd.i{stroke-width:3px}.rd.u,.rd.s{stroke-width:1.8px}
+.hood{fill:none;stroke:var(--hoodline);stroke-width:.6px;vector-effect:non-scaling-stroke}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:38px;height:32px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:5px;font-size:16px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr;gap:20px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+th{font-weight:500;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;position:sticky;top:0;background:var(--panel)}
+th button{all:unset;cursor:pointer;color:inherit;text-transform:inherit;letter-spacing:inherit}
+td.ci{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.foot{color:var(--muted);font-size:12.5px;max-width:80ch}
+@media (max-width:560px){.controls{position:static}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+
+<div class="wrap">
+  <header>
+    <h1>How far off is the forecast, station by station?</h1>
+    <p class="sub">Bayesian LSTM temperature forecasts for 40 Baltimore weather stations, tested on 2 January to 30 June 2026. Error is mean absolute error in °C. The interval is the model's 95% prediction interval.</p>
+  </header>
+
+  <section class="finds" id="finds" aria-label="Key findings"></section>
+
+  <div class="controls" role="group" aria-label="Filters">
+    <div class="ctl"><span class="lab">Forecast horizon</span>
+      <div class="seg" id="hSeg"></div></div>
+    <div class="ctl"><span class="lab">Measure</span>
+      <div class="seg" id="mSeg"></div></div>
+    <div class="ctl"><label for="sort">Order stations by</label>
+      <select id="sort"><option value="metric">Selected measure (high to low)</option><option value="km">Distance from downtown</option><option value="id">Station ID</option></select></div>
+    <div class="ctl"><label for="type">Site type</label><select id="type"></select></div>
+    <div class="ctl"><label for="q">Find station</label><input id="q" type="search" placeholder="ID or name"></div>
+  </div>
+
+  <section class="card">
+    <h2 id="hmTitle"></h2>
+    <p class="note" id="hmNote"></p>
+    <div class="hmwrap"><div id="hm" class="hm"></div></div><div class="legend" id="hmLegend"></div>
+    <p class="note">Hover a cell for details. Use the filters above to focus on a group of stations. Dashed cells mean the station had no valid forecasts that month. July is not shown: the test data ends at 04:00 UTC on 1 July.</p>
+  </section>
+
+  <section class="card">
+    <h2>Where the stations are</h2>
+    <p class="note" id="mapNote"></p>
+    <div class="mapbox"><svg id="map" role="img" aria-label="Map of forecast error across Baltimore, coloured by the selected measure"></svg><canvas id="basec" aria-hidden="true"></canvas><canvas id="heat" aria-hidden="true"></canvas><canvas id="ov" aria-label="Station points and labels"></canvas><div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zrst" aria-label="Show all stations" title="All stations" style="font-size:11px">All</button><button type="button" id="zcity" aria-label="Zoom to Baltimore City" title="Baltimore City" style="font-size:11px">City</button></div></div><div class="legend" id="mapLegend"></div><div id="tip"></div>
+    <p class="note">Scroll or use the buttons to zoom and drag to pan. Station points appear as you zoom in, then neighborhood names. Basemap: Baltimore City neighborhoods, streets, water and parks (City of Baltimore open data via the mapbaltimore package); streets for Baltimore, Howard and Anne Arundel counties from the U.S. Census Bureau TIGER/Line 2023; county lines, urban areas and major highways elsewhere (Natural Earth), with approximate town positions. Distance from downtown is measured from the Inner Harbor. One station (AES2) is missing from the station list, so it has no position. Stations outside the city have no neighborhood.</p>
+  </section>
+
+  <section class="card">
+    <h2>All stations</h2>
+    <p class="note">Ranges are 95% confidence intervals from resampling whole days, since hours within a day are correlated. Click a heading to sort.</p>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+
+  <p class="foot">Stations are the 40 with the most test sequences out of 60 in the 2026 files. Distance from downtown and site type are rough stand-ins for urban surroundings. The station file has no land-cover or building data.</p>
+</div>
+
+<script>
+const D = __DATA__;
+const BASE = __BASE__;
+const H=[1,3,6,12], METS={mae:{n:'Error (MAE)',u:'°C',d:2},width:{n:'Interval width',u:'°C',d:2},coverage:{n:'Coverage',u:'',d:1}};
+const MN=['Jan','Feb','Mar','Apr','May','Jun'];
+let st={h:1,m:'mae',sc:'fit',sort:'metric',type:'All',q:'',tsort:{k:'mae',dir:1}};
+try{const s=JSON.parse(localStorage.getItem('stn-view')||'{}'); if(H.includes(s.h))st.h=s.h; if(METS[s.m])st.m=s.m;}catch(e){}
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(v,m)=>v==null?'':(m==='coverage'?(v*100).toFixed(1)+'%':v.toFixed(2));
+const sh=h=>D.station_h[h];
+// colour domain: shared = one range across every horizon, so 12 h looks clearly worse than 1 h; fit = stretch to the selected horizon
+const domMap=m=>{const hs=st.sc==='shared'?H:[st.h],v=hs.flatMap(h=>sh(h).filter(r=>r&&r[m]!=null).map(r=>r[m]));return [Math.min(...v),Math.max(...v)]};
+// shared scale: gentle square-root stretch so 1 h keeps visible variety while 12 h still reads clearly hotter (order across horizons is preserved)
+const gam=m=>st.sc==='shared'&&m!=='coverage'?0.5:1;
+const tn=(v,lo,hi,m)=>Math.pow(Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1))),gam(m));
+const niceTicks=(lo,hi,m)=>{const out=[[lo,0]];const span=hi-lo;let step=[.5,1,2,5,10,20,50].find(s=>span/s<=5)||100;for(let v=Math.ceil(lo/step)*step;v<hi;v+=step){const p=tn(v,lo,hi,m);if(p>.1&&p<.88)out.push([v,p])}out.push([hi,1]);return out};
+const legHTML=(g,lo,hi,m,note)=>{const f=v=>m==='coverage'?v.toFixed(0)+'%':(+v.toFixed(2))+' °C';
+  if(gam(m)===1)return `<span>${f(lo)}</span><span class="bar" style="background:linear-gradient(90deg,${g})"></span><span>${f(hi)}</span><span>${note}</span>`;
+  return `<span class="lw"><span class="bar" style="background:linear-gradient(90deg,${g})"></span><span class="tk">${niceTicks(lo,hi,m).map(([v,p])=>`<i style="left:${p*100}%">${f(v)}</i>`).join('')}</span></span><span>${note}</span>`};
+const domHeat=m=>{const hs=st.sc==='shared'?H:[st.h],v=hs.flatMap(h=>D.cell[h+'_'+m].flat().filter(x=>x!=null));return [Math.min(...v),Math.max(...v)]};
+
+function seg(el,items,get,set){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.type='button';b.setAttribute('aria-pressed',get()===v);b.onclick=()=>{set(v);render()};el.appendChild(b)})}
+function rows(){
+  let idx=D.stations.map((s,i)=>i);
+  if(st.type!=='All') idx=idx.filter(i=>D.stations[i].type===st.type);
+  const q=st.q.trim().toLowerCase(); if(q) idx=idx.filter(i=>(D.stations[i].id+' '+D.stations[i].name).toLowerCase().includes(q));
+  const val=i=>sh(st.h)[i][st.m];
+  if(st.sort==='metric') idx.sort((a,b)=>val(b)-val(a));
+  else if(st.sort==='km') idx.sort((a,b)=>(D.stations[a].km??1e9)-(D.stations[b].km??1e9));
+  else idx.sort((a,b)=>D.stations[a].id.localeCompare(D.stations[b].id));
+  return idx;
+}
+
+const hex=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+function ramp(t,rev){t=Math.max(0,Math.min(1,t));if(rev)t=1-t;const S=['--s0','--s1','--s2','--s3','--s4'].map(v=>hex(css(v)));const p=t*4,i=Math.min(3,Math.floor(p)),f=p-i;return S[i].map((c,k)=>Math.round(c+(S[i+1][k]-c)*f))}
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const lum=c=>(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
+function legend(el,lo,hi,m,rev){const g=[0,.25,.5,.75,1].map(t=>rgb(ramp(t,rev))).join(',');$(el).innerHTML=legHTML(g,lo,hi,m,m==='coverage'?'(left = lower coverage)':'(right = higher)')}
+const tip=()=>$('tip');
+function showTip(e,html){const t=tip();t.innerHTML=html;t.style.display='block';const w=t.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;t.style.left=Math.max(8,x)+'px';t.style.top=(e.clientY+14)+'px'}
+const hideTip=()=>{tip().style.display='none'};
+function drawHeat(){
+  const idx=rows(), m=st.m, Z=D.cell[st.h+'_'+m], rev=(m==='coverage');
+  const [lo,hi]=domHeat(m);
+  let h='<div></div>'+MN.map(x=>`<div class="h">${x}</div>`).join('');
+  idx.forEach(i=>{const s=D.stations[i];h+=`<div class="r" data-i="${i}">${s.id}</div>`;Z[i].forEach((v,j)=>{
+    if(v==null){h+=`<div class="c none" aria-label="${s.id} ${MN[j]}: no data"></div>`;return}
+    const c=ramp(tn(v,lo,hi,m),rev),dark=lum(c)<0.55;
+    h+=`<div class="c" data-i="${i}" data-j="${j}" style="background:${rgb(c)};color:${dark?'#fff':'#1d2327'}">${m==='coverage'?(v*100).toFixed(0):v.toFixed(2)}</div>`})});
+  const box=$('hm');box.innerHTML=idx.length?h:'';
+  if(!idx.length)box.innerHTML='<div class="empty">No stations match the filters.</div>';
+  box.querySelectorAll('.c[data-i]').forEach(el=>{const i=+el.dataset.i,j=+el.dataset.j,s=D.stations[i],v=Z[i][j];
+    el.onmousemove=e=>showTip(e,`<b>${s.id}</b> ${s.name}<br>${s.type}<br>${MN[j]} 2026: ${fmt(v,m)}${m==='coverage'?'':' °C'}`);el.onmouseleave=hideTip;el.setAttribute('aria-label',`${s.id} ${MN[j]}: ${fmt(v,m)}`)});
+  box.querySelectorAll('.r').forEach(el=>{const s=D.stations[+el.dataset.i];el.onmousemove=e=>showTip(e,`<b>${s.id}</b> ${s.name}<br>${s.type}${s.hood?'<br>Neighborhood: '+s.hood:''}${s.km!=null?'<br>'+s.km+' km from downtown':''}`);el.onmouseleave=hideTip});
+  legend('hmLegend',m==='coverage'?lo*100:lo,m==='coverage'?hi*100:hi,m,rev);
+  $('hmTitle').textContent=`${METS[m].n} by station and month, ${st.h}-hour forecast${st.sc==='shared'?' (colours comparable across horizons)':''}`;
+  $('hmNote').textContent=m==='coverage'?'Share of actual temperatures inside the 95% interval. The target is 95%; cells toward the left end of the scale fall further short.':m==='width'?'Average width of the 95% interval. A wider interval means the model is less sure.':'Average gap between forecast and observed temperature. Cells toward the right end of the scale are worse.';
+}
+
+let view={z:1,cx:0,cy:0},mapInit=false,raf=0;
+const KX=Math.cos(39.3*Math.PI/180);
+const HEAT=['#4a3fd6','#2f7fe8','#2cc3c7','#4fcf5f','#f0e03a','#f79a2c','#e5342a'].map(hex);
+function heatRamp(t,rev){t=Math.max(0,Math.min(1,t));if(rev)t=1-t;const p=t*(HEAT.length-1),i=Math.min(HEAT.length-2,Math.floor(p)),f=p-i;return HEAT[i].map((c,k)=>Math.round(c+(HEAT[i+1][k]-c)*f))}
+function heatLegend(el,lo,hi,m,rev){const g=Array.from({length:8},(_,k)=>rgb(heatRamp(k/7,rev))).join(',');$(el).innerHTML=legHTML(g,lo,hi,m,m==='coverage'?'(red = lower coverage)':'(red = higher)')}
+const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMap()})};
+
+const CS=0.03,DET=(function(){const R=__DETAIL__;
+  // streets are split into ~3 km tiles, so each frame only strokes what is on screen
+  const tile=arr=>{const M=new Map();arr.forEach(a=>{let x=a[0],y=a[1];const key=Math.floor(x/1e5/CS)+','+Math.floor(y/1e5/CS);let p=M.get(key);if(!p){p=new Path2D();M.set(key,p)}p.moveTo(x/1e5,y/1e5);for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.lineTo(x/1e5,y/1e5)}});return M};
+  const poly=l=>{const p=new Path2D();l.forEach(rs=>rs.forEach(a=>{let x=a[0],y=a[1];p.moveTo(x/1e5,y/1e5);for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.lineTo(x/1e5,y/1e5)}p.closePath()}));return [p]};
+  return {s:{f:tile(R.st.f),a:tile(R.st.a),c:tile(R.st.c),l:tile(R.st.l),y:tile(R.st.y)},pw:poly(R.water),pp:poly(R.parks)}})();
+function drawDetail(g,px1,zs,bx0,by0,bx1,by1){
+  const z=view.z,ramp=(z0,z1)=>Math.max(0,Math.min(1,(z-z0)/(z1-z0)));
+  // [layer, appears at zoom, full by, casing px, fill px] — widths grow gently with zoom, like a slippy map
+  const grow=Math.min(1.5,1+Math.max(0,z-6)*.07);
+  const L=[['y',10,11.5,0,1.2*grow],['l',6.5,8,0,1.4*grow],['c',4.2,5.6,3.6*grow,2.4*grow],['a',3,4,4.4*grow,3.2*grow],['f',2.4,3.4,3.2,1.8]];
+  L.forEach(([k,z0,z1,wc,wf])=>{const a=ramp(z0,z1);if(a<.02)return;g.globalAlpha=a;
+    const cells=[];for(let ix=Math.floor((bx0-.03)/CS);ix<=Math.floor((bx1+.03)/CS);ix++)for(let iy=Math.floor((by0-.03)/CS);iy<=Math.floor((by1+.03)/CS);iy++){const p=DET.s[k].get(ix+','+iy);if(p)cells.push(p)}
+    if(wc){g.strokeStyle=css(k==='f'?'--roadicase':'--roadcase');g.lineWidth=wc*px1;cells.forEach(p=>g.stroke(p))}
+    g.strokeStyle=k==='y'?css('--alley'):k==='f'?css('--roadi'):css('--road');g.lineWidth=wf*px1;cells.forEach(p=>g.stroke(p))});
+  g.globalAlpha=1}
+function drawMap(){
+  const svg=$('map'),cv=$('heat'),m=st.m,rev=(m==='coverage');
+  const P=D.stations.map((s,i)=>({s,i})).filter(o=>o.s.lat!=null);
+  const px=o=>o.s.lon*KX, py=o=>-o.s.lat;
+  const xs=P.map(px),ys=P.map(py),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const padx=(x1-x0)*.06,pady=(y1-y0)*.06,bw=x1-x0+2*padx,bh=y1-y0+2*pady;
+  const W=svg.clientWidth||900,Hh=svg.clientHeight||460,sc=Math.min(W/bw,Hh/bh);
+  if(!mapInit){view={z:1,cx:(x0+x1)/2,cy:(y0+y1)/2};mapInit=true}
+  if(view.city){view={z:Math.min(W/0.16,Hh/0.2)/sc,cx:-76.62*KX,cy:-39.29}}
+  svg._sc=sc;
+  const vw=W/(sc*view.z),vh=Hh/(sc*view.z),vb=`${view.cx-vw/2} ${view.cy-vh/2} ${vw} ${vh}`;
+  
+  // basemap on a canvas: huge SVG paths get clipped by some browsers at high zoom, canvas paths do not
+  const dpr=Math.min(2,window.devicePixelRatio||1),bc=$('basec');
+  if(bc.width!==Math.round(W*dpr)||bc.height!==Math.round(Hh*dpr)){bc.width=Math.round(W*dpr);bc.height=Math.round(Hh*dpr)}
+  if(!BASE._p){BASE._p={c:BASE.counties.map(c=>new Path2D(c.d)),u:BASE.urban.map(d=>new Path2D(d)),h:BASE.hoods.map(h=>new Path2D(h.d)),r:BASE.roads.map(r=>new Path2D(r.d))}}
+  const g=bc.getContext('2d'),zs=sc*view.z,s=zs*dpr,px1=1/zs;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,bc.width,bc.height);
+  g.setTransform(s,0,0,s,-(view.cx-vw/2)*s,-(view.cy-vh/2)*s);g.lineJoin='round';g.lineCap='round';
+  BASE.counties.forEach((c,i)=>{g.fillStyle=c.id==='24510'?css('--city'):css('--land');g.fill(BASE._p.c[i])});
+  g.fillStyle=css('--urban');BASE._p.u.forEach(p=>g.fill(p));
+  g.strokeStyle=css('--cty');g.lineWidth=px1;BASE._p.c.forEach(p=>g.stroke(p));
+  if(view.z>2.2){const a=Math.min(1,(view.z-2.2)/.8);g.globalAlpha=a;g.fillStyle=css('--wfill');DET.pw.forEach(p=>g.fill(p,'evenodd'));g.fillStyle=css('--park');DET.pp.forEach(p=>g.fill(p,'evenodd'));g.globalAlpha=1}
+  if(view.z>1.8){g.strokeStyle=css('--hoodline');g.lineWidth=.6*px1;BASE._p.h.forEach(p=>g.stroke(p))}
+  const clipOut=view.z>4.5;
+  if(clipOut){g.save();const rg=new Path2D();rg.rect(-1e3,-1e3,2e3,2e3);BASE.counties.forEach((c,ci)=>{if(c.id==='24510'||c.id==='24005'||c.id==='24003'||c.id==='24027')rg.addPath(BASE._p.c[ci])});g.clip(rg,'evenodd')}
+  [['s',3,1.8],['u',3,1.8],['i',3.6,2.2]].forEach(([c,wc,wf])=>{g.strokeStyle=css(c==='i'?'--roadicase':'--roadcase');g.lineWidth=wc*px1;BASE.roads.forEach((r,i)=>{if(r.c===c)g.stroke(BASE._p.r[i])})});
+  [['s',1.8],['u',1.8],['i',2.2]].forEach(([c,wf])=>{g.strokeStyle=css(c==='i'?'--roadi':'--road');g.lineWidth=wf*px1;BASE.roads.forEach((r,i)=>{if(r.c===c)g.stroke(BASE._p.r[i])})});
+  if(clipOut)g.restore();
+  drawDetail(g,px1,zs,view.cx-vw/2,view.cy-vh/2,view.cx+vw/2,view.cy+vh/2);
+  const vis=new Set(rows());
+  const [lo,hi]=domMap(m),nrm=v=>tn(v,lo,hi,m);
+  // heat surface: kernel-weighted mean of the station values, fading out away from stations
+  const RES=4,cw=Math.ceil(W/RES),ch=Math.ceil(Hh/RES);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(cw,ch),dat=img.data;
+  const S=P.filter(o=>vis.has(o.i)).map(o=>[px(o),py(o),nrm(sh(st.h)[o.i][m])]);
+  const sig=0.019,inv=1/(2*sig*sig),x00=view.cx-vw/2,y00=view.cy-vh/2,aMax=0.74-0.48*Math.max(0,Math.min(1,(view.z-3)/6));
+  const lut=Array.from({length:256},(_,k)=>heatRamp(k/255,rev));
+  for(let j=0;j<ch;j++){const wy=y00+(j+.5)/ch*vh;for(let i=0;i<cw;i++){const wx=x00+(i+.5)/cw*vw;let sw=0,sv=0;
+    for(let k=0;k<S.length;k++){const dx=wx-S[k][0],dy=wy-S[k][1],d2=dx*dx+dy*dy;if(d2>0.0035)continue;const w=Math.exp(-d2*inv);sw+=w;sv+=w*S[k][2]}
+    if(sw<1e-4)continue;const c=lut[Math.max(0,Math.min(255,Math.round(sv/sw*255)))],a=(1-Math.exp(-sw*1.5))*aMax,o=(j*cw+i)*4;
+    dat[o]=c[0];dat[o+1]=c[1];dat[o+2]=c[2];dat[o+3]=Math.round(a*255)}}
+  ctx.putImageData(img,0,0);
+  // overlay on a canvas too: labels first, then station points (no SVG anywhere, so nothing can be clipped)
+  const oc=$('ov');
+  if(oc.width!==bc.width||oc.height!==bc.height){oc.width=bc.width;oc.height=bc.height}
+  const o=oc.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,oc.width,oc.height);o.setTransform(dpr,0,0,dpr,0,0);
+  const X=x=>(x-x00)*zs,Y=y=>(y-y00)*zs,FONT=css('--body'),halo=css('--city'),pf=Math.max(0,Math.min(1,(view.z-1.5)/1.2));
+  const T=(txt,x,y,col,sz=11,wt=600,lw=3)=>{o.font=`${wt} ${sz}px ${FONT}`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=lw;o.globalAlpha=.85;o.strokeStyle=halo;o.strokeText(txt,x,y);o.globalAlpha=1;o.fillStyle=col;o.fillText(txt,x,y)};
+  const pl=[],hit=(x,y,w,h)=>pl.some(q=>x<q[0]+q[2]&&x+w>q[0]&&Math.abs(y-q[1])<h),inB=(x,y)=>x>-40&&x<W+40&&y>-12&&y<Hh+12,CW=6.4;
+  // station points and their labels get first claim on space
+  const dots=P.map(q=>{const v=sh(st.h)[q.i][m];return {i:q.i,x:X(px(q)),y:Y(py(q)),v,c:heatRamp(nrm(v),rev),on:vis.has(q.i),id:q.s.id}}).filter(d=>inB(d.x,d.y));
+  const slabs=[],dr=[];
+  // dots claim their own space first, so no label (station, town or neighbourhood) is ever drawn over a point
+  dots.forEach(d=>{if(d.x>-20&&d.x<W+20&&d.y>-20&&d.y<Hh+20){dr.push([d.x-10,d.y-10,d.x+10,d.y+10]);pl.push([d.x-11,d.y,22])}});
+  if(pf>0&&view.z>2.4){o.font=`700 11px ${FONT}`;const lr=[[W-64,0,W,170]],ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+    dots.forEach(d=>{if(!d.on)return;const txt=d.id+' '+fmt(d.v,m),w=o.measureText(txt).width+4,h=15;
+      // try right, left, above, below of the point; skip the label if every spot is taken (the tooltip still names the station)
+      const C=[[d.x+10,d.y-h/2],[d.x-10-w,d.y-h/2],[d.x-w/2,d.y-10-h],[d.x-w/2,d.y+10]];
+      for(const [x,y] of C){const r=[x,y,x+w,y+h];if(x<2||x+w>W-2||y<2||y+h>Hh-2)continue;if(dr.some(q=>ov(r,q))||lr.some(q=>ov(r,q)))continue;
+        lr.push(r);pl.push([x,y+h/2,w]);slabs.push([txt,x+w/2,y+h/2]);break}})}
+  if(view.z<=2.2)BASE.counties.forEach(c=>{if(c.name)T(c.name.toUpperCase(),X(c.x),Y(c.y),css('--maplab'),12,500)});
+  BASE.towns.forEach(tw=>{const x=X(tw.x),y=Y(tw.y);if(!inB(x,y)||(view.z<1.6&&tw.r>2))return;const w=tw.n.length*CW;if(hit(x-w/2,y,w,14))return;pl.push([x-w/2,y,w]);T(tw.n,x,y,css('--townlab'),11,600)});
+  if(view.z>=1.3)BASE.rlab.forEach(rl=>{const x=X(rl.x),y=Y(rl.y);if(!inB(x,y)||(view.z<2&&rl.c!=='i'))return;const w=rl.t.length*6;if(hit(x-w/2,y,w,14))return;pl.push([x-w/2,y,w]);
+    o.fillStyle=css(rl.c==='i'?'--roadi':'--road');o.beginPath();o.roundRect(x-w/2-4,y-8,w+8,16,4);o.fill();T(rl.t,x,y,css('--townlab'),10,700,0)});
+  if(view.z>3)BASE.hoods.forEach(h=>{const al=Math.max(0,Math.min(1,(view.z-(3+h.q*6.5))/0.9));if(al<.03)return;const x=X(h.x),y=Y(h.y);if(!inB(x,y))return;const w=h.name.length*5.6;if(hit(x-w/2-10,y,w+20,17))return;pl.push([x-w/2-10,y,w+20]);o.globalAlpha=al*.92;T(h.name,x,y,css('--maplab'),10+(1-h.q)*1.5,500,2.5);o.globalAlpha=1});
+  o.globalAlpha=pf;
+  dots.forEach(d=>{o.globalAlpha=pf*(d.on?1:.2);o.beginPath();o.arc(d.x,d.y,7,0,6.2832);o.fillStyle=rgb(d.c);o.fill();o.lineWidth=2;o.strokeStyle='#fff';o.stroke()});
+  o.globalAlpha=pf;slabs.forEach(s=>T(s[0],s[1],s[2],css('--ink'),11,700,3.5));
+  o.globalAlpha=1;
+  oc._dots=dots;oc._pf=pf;
+  heatLegend('mapLegend',m==='coverage'?lo*100:lo,m==='coverage'?hi*100:hi,m,rev);
+  $('mapNote').textContent=`Colour shows ${METS[m].n.toLowerCase()} at ${st.h} hour${st.h>1?'s':''}, blended smoothly between stations. Zoom in to see each station as a point. Rank correlation between distance from downtown and error: ${D.rho[st.h]}.`;
+  view.city=false;
+}
+(function mapControls(){
+  const box=document.querySelector('.mapbox'),svg=$('map');let drag=null;
+  const anim={tz:null,on:false,fx:.5,fy:.5};
+  const step=()=>{const k=svg._sc||1,W=svg.clientWidth,Hh=svg.clientHeight,vw=W/(k*view.z),vh=Hh/(k*view.z);
+    const wx=view.cx-vw/2+anim.fx*vw,wy=view.cy-vh/2+anim.fy*vh,lz=Math.log(view.z),lt=Math.log(anim.tz);
+    view.z=Math.abs(lt-lz)<0.004?anim.tz:Math.exp(lz+(lt-lz)*0.18);
+    const nw=W/(k*view.z),nh=Hh/(k*view.z);view.cx=wx-anim.fx*nw+nw/2;view.cy=wy-anim.fy*nh+nh/2;drawMap();
+    if(view.z!==anim.tz)requestAnimationFrame(step);else{anim.on=false;anim.tz=null}};
+  const zoom=(f,fx=.5,fy=.5)=>{anim.tz=Math.max(1,Math.min(60,(anim.tz||view.z)*f));anim.fx=fx;anim.fy=fy;if(!anim.on){anim.on=true;requestAnimationFrame(step)}};
+  $('zin').onclick=()=>zoom(1.7);$('zout').onclick=()=>zoom(1/1.7);
+  $('zrst').onclick=()=>{anim.tz=null;mapInit=false;sched()};
+  $('zcity').onclick=()=>{anim.tz=null;view.city=true;sched()};
+  box.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode===1?33:1)))*(e.ctrlKey?0.009:0.0034)),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
+  box.addEventListener('selectstart',e=>e.preventDefault());box.addEventListener('dragstart',e=>e.preventDefault());box.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;e.preventDefault();try{getSelection().removeAllRanges()}catch(_){};drag={x:e.clientX,y:e.clientY};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing'});
+  box.addEventListener('pointerleave',hideTip);
+  box.addEventListener('pointermove',e=>{if(!drag){const r=box.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,oc=$('ov');let best=null,bd=13;(oc._dots||[]).forEach(d=>{const q=Math.hypot(d.x-mx,d.y-my);if(q<bd&&d.on){bd=q;best=d}});
+      if(best&&oc._pf>.5){const s=D.stations[best.i],mm=st.m;showTip(e,`<b>${s.id}</b> ${s.name}<br>${s.type}${s.hood?'<br>Neighborhood: '+s.hood:''}<br>${s.km} km from downtown<br>${METS[mm].n}: ${fmt(sh(st.h)[best.i][mm],mm)}${mm==='coverage'?'':' °C'}`);box.style.cursor='pointer'}else{hideTip();box.style.cursor='grab'}return}
+    const k=1/(svg._sc*view.z);view.cx-=(e.clientX-drag.x)*k;view.cy-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};sched()});
+  const end=()=>{drag=null;box.style.cursor='grab'};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+})();
+function drawTable(){
+  const idx=rows(), h=st.h, k=st.tsort.k, dir=st.tsort.dir;
+  const get=i=>{const s=D.stations[i],r=sh(h)[i];return k==='id'?s.id:k==='name'?s.name:k==='type'?s.type:k==='km'?(s.km??1e9):r[k]};
+  idx.sort((a,b)=>{const x=get(a),y=get(b);return (typeof x==='string'?x.localeCompare(y):x-y)*dir});
+  const th=(key,l)=>`<th><button type="button" data-k="${key}">${l}${k===key?(dir>0?' ▲':' ▼'):''}</button></th>`;
+  $('tbl').innerHTML=`<thead><tr>${th('id','Station')}${th('name','Site')}${th('type','Type')}${th('km','km')}${th('mae','MAE °C')}<th>95% CI</th>${th('width','Width °C')}<th>95% CI</th>${th('coverage','Coverage')}${th('n','Forecasts')}</tr></thead><tbody>`+
+   idx.map(i=>{const s=D.stations[i],r=sh(h)[i];return `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.type}</td><td>${s.km??'–'}</td><td>${r.mae.toFixed(2)}</td><td class="ci">${r.mae_lo.toFixed(2)}–${r.mae_hi.toFixed(2)}</td><td>${r.width.toFixed(2)}</td><td class="ci">${r.width_lo.toFixed(2)}–${r.width_hi.toFixed(2)}</td><td>${(r.coverage*100).toFixed(1)}%</td><td>${r.n.toLocaleString()}</td></tr>`}).join('')+'</tbody>';
+  $('tbl').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const kk=b.dataset.k;st.tsort=st.tsort.k===kk?{k:kk,dir:-st.tsort.dir}:{k:kk,dir:kk==='mae'||kk==='width'||kk==='n'?-1:1};drawTable()});
+}
+function finds(){
+  const a=sh(1), maes=a.map(r=>r.mae), cov=a.map(r=>r.coverage), sp=D.spread[1], sp12=D.spread[12];
+  const lo=Math.min(...maes), hi=Math.max(...maes), cl=Math.min(...cov), ch=Math.max(...cov);
+  $('finds').innerHTML=[
+   [`${lo.toFixed(2)}–${hi.toFixed(2)} °C`,`Station error at 1 hour. The best station is about 40% more accurate than the worst.`],
+   [`${sp.min_width.toFixed(2)}–${sp.max_width.toFixed(2)} °C`,`Interval width at 1 hour. Spread across stations is only ${sp.sd_across_stations.toFixed(2)} °C (95% CI ${sp.sd_ci_lo.toFixed(2)}–${sp.sd_ci_hi.toFixed(2)}). The model gives almost the same interval everywhere.`],
+   [`${(cl*100).toFixed(0)}–${(ch*100).toFixed(0)}%`,`Share of observations inside the 95% interval at 1 hour. Every station falls short of 95%. The lowest are suburban stations such as Clarksville and Bakers Place.`]
+  ].map(([b,t])=>`<div class="find"><b>${b}</b><span>${t}</span></div>`).join('');
+}
+function render(){
+  try{localStorage.setItem('stn-view',JSON.stringify({h:st.h,m:st.m,sc:st.sc}))}catch(e){}
+  seg($('hSeg'),H.map(h=>[h,h+' h']),()=>st.h,v=>st.h=v);
+  seg($('mSeg'),Object.entries(METS).map(([k,o])=>[k,o.n]),()=>st.m,v=>st.m=v);
+  drawHeat();drawMap();drawTable();
+}
+const types=['All',...[...new Set(D.stations.map(s=>s.type))].sort()];
+$('type').innerHTML=types.map(t=>`<option>${t}</option>`).join('');
+$('type').onchange=e=>{st.type=e.target.value;render()}; $('sort').onchange=e=>{st.sort=e.target.value;render()}; $('q').oninput=e=>{st.q=e.target.value;render()};
+finds();render();try{new ResizeObserver(()=>sched()).observe(document.querySelector('.mapbox'))}catch(e){}addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(drawMap,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(render,50));
+new MutationObserver(()=>setTimeout(render,50)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>

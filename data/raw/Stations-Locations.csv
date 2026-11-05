@@ -1,0 +1,80 @@
+﻿Station ID,Site Name,Address,Site Type,Station Type,Latitude,Longitude,Start Date,End Date
+AAC,Allen AME Church,"1130 W Lexington St, Baltimore, MD 21223",Faith-Based,AWS,39.29132,-76.63637,5/19/23,
+ABL,Abell,"3202 Barclay St, Baltimore",Private Residence,AWS,39.3272507,-76.611476,8/8/23,9/8/24
+AES,Arlington Elementary School,"3705 W Rogers Ave, Baltimore, MD 21215",School,AWS,39.35044,-76.68377,8/12/24,
+AGC,Amazing Grace Church,"2424 McElderry St, Baltimore",Faith-Based,AWS,39.2982485,-76.582858,8/8/23,
+AQU,National Aquarium,"501 E Pratt St, Baltimore, MD 21202",Aquarium,AWS,39.28555,-76.608,1/19/25,
+ARK,Ark Church,"1263 E North Ave, Baltimore, MD 21202, USA",Faith-Based,AWS,39.3114252,-76.600797,7/18/23,
+ARK2,Ark Church Site 2,"Corner North Ave and Aisquith St, Baltimore, MD 21202",Faith-Based,OTT,39.311182,-76.602894,5/9/24,12/31/25
+BBE,Bay Brook Elementary/Middle School,"4301 10th St, Baltimore, MD 21225",school,AWS,39.22634,-76.59785,4/12/24,
+BCC,Bilingual Christian Church,"6000 Erdman Ave, Baltimore, MD 21205",Faith-Based,AWS,39.30155,-76.54504,5/24/24,
+BCT,Baltimore Community Toolbox,"1224 Wicomico St, Baltimore, MD 21230",non-profit,AWS,39.27794,-76.63131,5/13/25,
+BES,Barclay E/M School,"2900 Barclay St, Baltimore, MD 21218",School,AWS,39.32393,-76.61181,2/19/25,
+BMW,Bliss Meadows,"5105 Plainfield Ave, Baltimore, MD 21206",Outdoor Learning Center,AWS,39.33242,-76.54928,6/23/25,
+BTS,Beth Tfiloh Dahan Community School,"3300 Old Court Rd, Pikesville, MD 21208",School,AWS,39.38604,-76.70759,5/29/24,
+BUGS,Batlimore Urban Gardening for Students,"802 S Caroline St, Baltimore, MD 21231",Outdoor Learning Center / School,AWS,39.282064,-76.598312,10/29/24,
+BUGSS,Baltimore UnderGround Science Space,"101 N Haven St, Baltimore",Learning Center,AWS,39.2942089,-76.5627815,3/28/26,
+CARA,CARA,221 Ridgemede Rd,Private Residence,AWS,39.3386084,-76.624756,5/4/25,
+CARE,CARE Neighborhood,Corner Jefferson and Chester,Vacant Lot,OTT,39.2966569,-76.587539,10/3/23,12/31/25
+CCA,Collington Commons Apartments,"2200 E Biddle St, Baltimore, MD 21213",Private Residence,AWS,39.3051592,-76.58579,6/13/24,9/17/24
+CCS,Cross Country Elementary/Middle School,"6100 Cross Country Blvd, Baltimore, MD 21215",School,AWS,39.362424,-76.688509,9/29/25,
+CLV,Clarksville,Clarksville,Private Residence,AWS,39.20874,-76.92888,4/1/23,
+CLV2,Clarksville Site 2,Clarksville,Private Residence,AWS,39.20874,-76.92888,8/7/23,12/31/25
+CMN,Carrie Murray Nature Center,"1901 Ridgetop Rd, Baltimore, MD 21207",Park,OTT,39.30724,-76.69531,7/19/23,12/31/25
+CMN,Carrie Murray Nature Center,"1901 Ridgetop Rd, Baltimore, MD 21207",Park,AWS,39.30724,-76.69531,8/21/24,
+COV,Cockeysville,"12921 Falls Rd, Cockeysville",Private Residence,AWS,39.479387,-76.706422,3/23/23,
+COV,Cockeysville,"12921 Falls Rd, Cockeysville",Private Residence,OTT,39.479387,-76.706422,7/7/23,11/5/23
+COV2,Cockeysville Site 2,"12921 Falls Rd, Cockeysville",Private Residence,AWS,39.47876,-76.70568,8/8/23,
+COV2,Cockeysville Site 2,"12921 Falls Rd, Cockeysville",Private Residence,OTT,39.47876,-76.70568,9/27/23,12/31/25
+CRC,Collington Rec Center,1410 N Patterson Park Ave,Parks & Recs Center,AWS,39.30684,-76.58629,7/18/24,
+CRG,Courage Field Campaign,"2801-2831 St Lo Dr, Baltimore, MD 21213",University,AWS,39.31726,-76.58677,12/4/24,12/4/25
+CRG,Courage Field Campaign,"2801-2831 St Lo Dr, Baltimore, MD 21213",University,OTT,39.31726,-76.58677,12/19/24,12/4/25
+DHCD,BSEC-DHCD,1137 N. Gilmor St,City,AWS,39.3021397,-76.6427508,10/3/25,
+DSG,Duncan Street Mircale Garden,"1701-1899 N Duncan St, Baltimore, MD 21213",Community Garden,OTT,39.31161,-76.58816,8/8/23,12/31/25
+FHS,Federal Hill Preparatory School,"1040 William St, Baltimore, MD 21230",School,AWS,39.2777,-76.61189,2/21/25,
+FSG,Filbert Street Garden,"1321 Filbert St, Baltimore, MD 21226",Community Garden,OTT,39.224924,-76.591877,7/21/23,12/31/25
+ FSO,Fayette Street Outreadh,"29 N Smallwood St Apt 111, Baltimore, MD 21223",community group,AWS,39.28901,-76.650977,7/28/26,
+GBWM,Great Blacks Wax Museum,"1601-03 E North Ave, Baltimore, MD 21213",museum,AWS,39.311715,-76.595636,8/1/24,
+GKF,Great Kids Farm,"2223 W Geipe Rd, Catonsville, MD 21228, USA",school farm,AWS,39.2841903,-76.767267,4/23/24,
+GSA,Green Street Academy,"125 N Hilton St, Baltimore, MD 21229, USA",School,AWS,39.2883604,-76.67103,4/25/24,
+HAN,Bakers Place,6009 Bakers Place,Private Residence,AWS,39.205127,-76.716806,6/7/25,
+HES,Hamilton Elementary/Middle School,"6101 Old Harford Rd, Baltimore, MD 21214",School,AWS,39.359211,-76.556751,2/10/25,
+HTS,Highlandtown EM School 237,"231 S Eaton St, Baltimore, MD 21224",School,AWS,39.28945,-76.56533,11/18/25,
+JHU,Johns Hopkins University-Homewood,"Olin Hall, Homewood Campus",University,AWS,39.32823,-76.62391,4/3/23,
+JHU,Johns Hopkins University-Homewood,"Olin Hall, Homewood Campus",University,OTT,39.32823,-76.62391,7/17/23,12/31/25
+LGC,Liberty Grace Church,"3400 Copley Rd, Baltimore, MD 21215",Faith-Based,AWS,39.3267823,-76.677944,5/4/23,
+LGC2,Liberty Grace Church (front),"3400 Copley Rd, Baltimore, MD 21215",faith-based,AWS,39.326211,-76.6779928,6/12/26,
+LMO,Lake Montebello,2103 Lake Montebello Terrace,Private Residence,AWS,39.331971,-76.579833,9/12/24,
+LRT,Liberty Rec & Tech Center,"3901 Maine Ave, Baltimore, MD 21207",Parks & Recs Center,OTT,39.32586,-76.68349,8/3/23,11/5/23
+LRT,Liberty Rec & Tech Center,"3901 Maine Ave, Baltimore, MD 21207",Parks & Recs Center,AWS,39.32586,-76.68349,5/14/24,
+LST,Light Street,"414 Light St, Baltimore",Private Residence,AWS,39.2838686,-76.613538,3/2/25,
+MBFW,Middle Branch Fitness and Wellness Center,"201 Reedbird Ave, Baltimore, MD 21225",Parks & Recs Center,AWS,39.248446,-76.615276,8/11/25,
+MDE,MDE @ Lake Montebello,"3900 Hillen Rd, Baltimore, MD 21218",City,AWS,39.3374,-76.5892,3/6/26,
+MHES,Medfield Hights Elementary School,4300 Buchanan Ave,School,AWS,39.340443,-76.64302,10/23/25,
+MMLCS,Mother Mary Lange Catholic School,"200 N Martin Luther King Jr Blvd, Baltimore, MD 21201",School,AWS,39.291785,-76.628833,11/14/24,
+MRS,Mt Royal School,"121 McMechen St, Baltimore, MD 21217",School,AWS,39.308522,-76.624026,3/4/25,
+MSU,Morgan State University,"Calloway Hall, Baltimore, MD 21251",University,OTT,39.34719,-76.582349,6/28/23,12/31/25
+MSU,Morgan State University,"Calloway Hall, Baltimore, MD 21251",University,AWS,39.34719,-76.582349,9/12/24,
+MTE,Midtown East,"1012 McDonogh St, Baltimore, MD 21205",Private Residence,AWS,39.302358,-76.593797,8/9/24,
+MZC,Mt Zion Church,"3050 Liberty Heights Ave, Baltimore, MD 21215",Faith-Based,AWS,39.323151,-76.667125,3/26/25,
+NRP,North Roland Park,"5611 Boxhill Lane, Baltimore",Private Residence,AWS,39.36513,-76.62741,6/8/23,
+OB,Omega Baltimore,"2003 Presbury St, Baltimore, MD 21217",community group,AWS,39.30763568,-76.65027035,1/21/26,
+OG,Old Goucher,2309 Maryland Ave Baltimore,Private Residence,AWS,39.31568,-76.61767,5/31/23,
+PAP,Parks and People,"2100 Liberty Heights Ave, Baltimore, MD 21217",Outdoor Learning Center,AWS,39.32036,-76.65297,2/25/25,
+ PH,Popular Hill,"5500 Normandy Pl, Baltimore. ",Private Residence,AWS,39.362877,-76.73612,7/28/26, 
+PLC,Piedmont Learning Center,"5517 Piedmont Ave, Baltimore, MD 21207",Outdoor Learning Center,AWS,39.330129,-76.720125,10/18/24,
+POLY1,Baltimore Polytechnic Institute Carpark,"1400 W Cold Spring Ln, Baltimore, MD 21209",School,AWS,39.346792,-76.645413,6/2/25,
+POLY2,Baltimore Polytechnic Institute GARDEN,"1400 W Cold Spring Ln, Baltimore, MD 21209",School,AWS,39.346819,-76.64448,6/2/25,
+PPH,Plantation Park Heights Urban Farm,3811 Park Heights Ave,Community Garden,AWS,39.3329,-76.66029,5/7/24,
+REM,Remington,2810 Hampden Ave Baltimore MD,University property,AWS,39.3205044,-76.624738,4/30/24,
+RPL,Roland Park Library,"5108 Roland Ave, Baltimore, MD 21210",Library,OTT,39.35586,-76.63501,7/11/23,12/31/25
+RPL,Roland Park Library,"5108 Roland Ave, Baltimore, MD 21210",Library,AWS,39.35586,-76.63501,8/19/24,
+SFNC,St Francis Neighborhood Center,"2405 Linden Ave, Baltimore, MD 21217",community group,AWS,39.31417,-76.635312,4/30/26,
+SHC,Sweet Hope Free Will Baptist Church,"3925 Dolfield Ave, Baltimore, MD 21215",Faith-Based,AWS,39.34,-76.68335,4/28/24,
+SMF,Stillmeadow Fellowship,"5110 Frederick Ave, Baltimore, MD 21229",Faith-Based,AWS,39.28165,-76.69933,5/17/23,
+SMS,St Martin's School,"375 Benfield Rd, Severna Park, MD 21146",School,AWS,39.076199,-76.568625,7/17/25,
+TGC,Temple of God Church,"1844 N Durham St, Baltimore, MD 21213",Faith-Based,AWS,39.311632,-76.592424,8/7/25,
+TSST,Third Space at Shaarei Tfiloh,"2001 Liberty Heights Ave, Baltimore, MD 21217",Faith-Based,AWS,39.319522,-76.65047,5/13/25,
+UBC,Union Baptist Church,"1219 Druid Hill Ave, Baltimore",Faith-Based,AWS,39.30189,-76.62813,3/1/24,
+VDG,Violetville Demostration Garden,"1007 Haverhill Rd, Baltimore, MD 21229",Community Garden,AWS,39.26970003,-76.67851487,5/22/26,
+WHE,Windsor Hills Elementary/Middle School,"4001 Alto Rd, Baltimore, MD 21216",School,AWS,39.31609,-76.68289,3/13/24,
